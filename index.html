@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ಅಕ್ಷರಮಿತ್ರ — AksharaMitra</title>
+<meta name="description" content="A Marathi-friendly Kannada trainer: letters, words, sentences, quiz and spaced repetition. Free, offline-first, no accounts.">
+<style>
+:root{--bg:#0d1220;--bg2:#131a2c;--card:#1a2338;--ink:#e8ecf8;--dim:#93a0bd;--acc:#f4b942;--acc2:#4ecdc4;--bad:#ef6461;--good:#3ecf8e;--line:#26314e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Kannada","Tunga","Nirmala UI",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+header{text-align:center;padding:18px 0 6px}
+h1{font-size:2rem;letter-spacing:.5px}
+h1 .en{display:block;font-size:.85rem;color:var(--dim);font-weight:400;margin-top:2px}
+.sub{color:var(--dim);font-size:.9rem;margin-top:6px}
+nav{display:flex;gap:6px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap}
+nav button{background:var(--bg2);border:1px solid var(--line);color:var(--dim);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.95rem;font-family:inherit}
+nav button.on{background:var(--acc);color:#1c1400;border-color:var(--acc);font-weight:600}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:.85rem}
+.chip.on{background:var(--acc2);color:#00201d;border-color:var(--acc2);font-weight:600}
+.flash{position:relative;min-height:230px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;cursor:pointer;user-select:none}
+.flash .big{font-size:4.2rem;line-height:1.15}
+.flash .tr{color:var(--acc);font-size:1.3rem;margin-top:10px}
+.flash .mr{color:var(--ink);font-size:1.25rem;margin-top:6px}
+.flash .en{color:var(--dim);font-size:1rem;margin-top:4px}
+.flash .hint{position:absolute;top:10px;right:14px;color:var(--dim);font-size:.75rem}
+.flash.nasal .big{color:#7ab8ff}.flash.asp .big{color:#ff9f7a}
+.btn{background:var(--bg2);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.95rem}
+.btn.acc{background:var(--good);border-color:var(--good);color:#04231a;font-weight:600}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#2b0605;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.progress{height:6px;background:var(--line);border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.kbd{color:var(--dim);font-size:.75rem;text-align:center;margin-top:10px}
+.count{color:var(--dim);font-size:.85rem;text-align:center;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--ink);padding:13px 14px;border-radius:12px;margin-top:8px;cursor:pointer;font-family:inherit;font-size:1.05rem}
+.opt.ok{border-color:var(--good);background:rgba(62,207,142,.15)}
+.opt.no{border-color:var(--bad);background:rgba(239,100,97,.15)}
+.sen{border-left:3px solid var(--acc2);padding:10px 14px;background:var(--bg2);border-radius:10px;margin-top:10px;cursor:pointer}
+.sen .ka{font-size:1.15rem}.sen .rest{display:none;margin-top:6px;color:var(--dim);line-height:1.5}
+.sen.open .rest{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:1.7rem;display:block;color:var(--acc)}
+.stat span{color:var(--dim);font-size:.8rem}
+.heat{display:flex;gap:3px;flex-wrap:wrap;margin-top:10px}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--line);display:block}
+.heat i.l1{background:#4a5f3f}.heat i.l2{background:#6f9b4a}.heat i.l3{background:var(--acc)}
+.meter{margin-top:14px}
+.meter .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.meter .bar i{display:block;height:100%;background:var(--acc2)}
+.foot{text-align:center;color:var(--dim);font-size:.8rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ಅಕ್ಷರಮಿತ್ರ <span class="en">AksharaMitra · your daily Kannada trainer</span></h1>
+<div class="sub">letters · words · sentences · quiz · spaced repetition — works offline, no account</div>
+</header>
+<nav id="tabs">
+<button data-t="letters" class="on">ಅಕ್ಷರ Letters</button>
+<button data-t="words">ಪದಗಳು Words</button>
+<button data-t="quiz">ಪ್ರಶ್ನೆ Quiz</button>
+<button data-t="sent">ವಾಕ್ಯ Sentences</button>
+<button data-t="prog">ಪ್ರಗತಿ Progress</button>
+</nav>
+
+<section id="p-letters" class="panel on">
+<div class="card">
+<div class="row" id="lgroups"></div>
+<div class="row" style="margin-top:12px">
+<label class="chip">range <input id="lrange" type="number" min="1" max="40" value="15" style="width:56px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px"> cards</label>
+<label class="chip"><input id="lorder" type="checkbox" checked> in order first</label>
+<label class="chip">repeats <input id="lrep" type="number" min="1" max="10" value="2" style="width:48px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></label>
+<label class="chip"><input id="lnas" type="checkbox"> colour nasals</label>
+<label class="chip"><input id="lasp" type="checkbox"> colour aspirates</label>
+</div>
+<div class="progress"><i id="lbar"></i></div>
+<div class="flash" id="lcard" title="click or space to flip">
+<div class="hint">flip: space · move: ← →</div>
+<div class="big" id="lg"></div>
+<div class="tr" id="lt" style="display:none"></div>
+<div class="mr" id="lm" style="display:none"></div>
+<div class="en" id="le" style="display:none"></div>
+</div>
+<div class="row" style="justify-content:center;margin-top:12px">
+<button class="btn" id="lprev">← ಹಿಂದೆ</button>
+<button class="btn acc" id="lflip">ತಿರುಗಿಸಿ Flip</button>
+<button class="btn" id="lnext">ಮುಂದೆ →</button>
+<button class="btn" id="lfull">⛶ full screen</button>
+</div>
+<div class="count" id="lcount"></div>
+</div>
+</section>
+
+<section id="p-words" class="panel">
+<div class="card">
+<div class="row" id="wcats"></div>
+<div class="count" id="wdue" style="margin-top:10px"></div>
+<div class="progress"><i id="wbar"></i></div>
+<div class="flash" id="wcard">
+<div class="hint">flip: space · K = ಬಲ್ಲೆ · A = ಮತ್ತೆ</div>
+<div class="big" id="wka" style="font-size:2.6rem"></div>
+<div class="tr" id="wtr"></div>
+<div class="mr" id="wmr" style="display:none"></div>
+<div class="en" id="wen" style="display:none"></div>
+</div>
+<div class="row" style="justify-content:center;margin-top:12px">
+<button class="btn bad" id="wagain">ಮತ್ತೆ Again</button>
+<button class="btn acc" id="wknow">ಬಲ್ಲೆ I know it</button>
+<button class="btn" id="wskip">ತಪ್ಪಿಸಿ skip →</button>
+</div>
+<div class="kbd">boxes: 1 · 3 · 7 · 15 · 30 days — a known word returns on schedule</div>
+</div>
+</section>
+
+<section id="p-quiz" class="panel">
+<div class="card">
+<div class="count" id="qhead"></div>
+<div class="flash" id="qcard"><div class="big" id="qtext" style="font-size:2.4rem"></div><div class="tr" id="qsub"></div></div>
+<div id="qopts"></div>
+<div class="row" style="justify-content:space-between;margin-top:14px">
+<span class="count" id="qscore">0 / 0</span>
+<button class="btn" id="qnew">ಹೊಸ ಸುತ್ತು new round</button>
+</div>
+</div>
+</section>
+
+<section id="p-sent" class="panel">
+<div class="card">
+<b>ಇಂದಿನ ವಾಕ್ಯ · sentence of the day</b>
+<div class="sen open" id="sod" style="margin-top:10px;cursor:default"></div>
+<div style="margin-top:16px"><b>ಎಲ್ಲಾ ವಾಕ್ಯಗಳು · all sentences</b> <span class="count">(tap to reveal)</span></div>
+<div id="slist"></div>
+</div>
+</section>
+
+<section id="p-prog" class="panel">
+<div class="card">
+<div class="stats">
+<div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
+<div class="stat"><b id="stToday">0/20</b><span>reviews today</span></div>
+<div class="stat"><b id="stLearned">0</b><span>words learned</span></div>
+<div class="stat"><b id="stDue">0</b><span>due now</span></div>
+</div>
+<div class="meter"><b style="font-size:.9rem">daily target · 20 reviews</b><div class="bar"><i id="stBar"></i></div></div>
+<div><b style="font-size:.9rem">last 30 days</b><div class="heat" id="stHeat"></div></div>
+<div class="row" style="margin-top:16px">
+<button class="btn" id="exp">export progress</button>
+<button class="btn" id="imp">import progress</button>
+<button class="btn" id="wipe">reset everything</button>
+<input type="file" id="impf" accept=".json" style="display:none">
+</div>
+</div>
+</section>
+<div class="foot">ಅಕ್ಷರಮಿತ್ರ · free & offline-first · your data stays in this browser · made with a little help from Fo</div>
+</div>
+<script>
+const DATA = {"letters":[{"g":"ಅ","t":"a","m":"अ","e":"a","grp":"ಸ್ವರ"},{"g":"ಆ","t":"aa","m":"आ","e":"aa","grp":"ಸ್ವರ"},{"g":"ಇ","t":"i","m":"इ","e":"i","grp":"ಸ್ವರ"},{"g":"ಈ","t":"ee","m":"ई","e":"ee","grp":"ಸ್ವರ"},{"g":"ಉ","t":"u","m":"उ","e":"u","grp":"ಸ್ವರ"},{"g":"ಊ","t":"oo","m":"ऊ","e":"oo","grp":"ಸ್ವರ"},{"g":"ಋ","t":"ru","m":"ऋ","e":"ru","grp":"ಸ್ವರ"},{"g":"ಎ","t":"e","m":"ए","e":"e","grp":"ಸ್ವರ"},{"g":"ಏ","t":"E","m":"ऐ","e":"ai","grp":"ಸ್ವರ"},{"g":"ಐ","t":"ai","m":"ऐ (diph.)","e":"ai","grp":"ಸ್ವರ"},{"g":"ಒ","t":"o","m":"ओ","e":"o","grp":"ಸ್ವರ"},{"g":"ಓ","t":"O","m":"औ","e":"au","grp":"ಸ್ವರ"},{"g":"ಔ","t":"au","m":"औ (diph.)","e":"au","grp":"ಸ್ವರ"},{"g":"ಅಂ","t":"aM","m":"अं","e":"am","grp":"ಸ್ವರ"},{"g":"ಅಃ","t":"aH","m":"अः","e":"ah","grp":"ಸ್ವರ"},{"g":"ಕ","t":"ka","m":"क","e":"k","grp":"ವ್ಯಂಜನ"},{"g":"ಖ","t":"kha","m":"ख","e":"kh","grp":"ವ್ಯಂಜನ"},{"g":"ಗ","t":"ga","m":"ग","e":"g","grp":"ವ್ಯಂಜನ"},{"g":"ಘ","t":"gha","m":"घ","e":"gh","grp":"ವ್ಯಂಜನ"},{"g":"ಙ","t":"nga","m":"ङ","e":"ng (rare)","grp":"ವ್ಯಂಜನ"},{"g":"ಚ","t":"cha","m":"च","e":"ch","grp":"ವ್ಯಂಜನ"},{"g":"ಛ","t":"Cha","m":"छ","e":"chh","grp":"ವ್ಯಂಜನ"},{"g":"ಜ","t":"ja","m":"ज","e":"j","grp":"ವ್ಯಂಜನ"},{"g":"ಝ","t":"jha","m":"झ","e":"jh","grp":"ವ್ಯಂಜನ"},{"g":"ಞ","t":"nya","m":"ञ","e":"ny (rare)","grp":"ವ್ಯಂಜನ"},{"g":"ಟ","t":"Ta","m":"ट","e":"T (retroflex)","grp":"ವ್ಯಂಜನ"},{"g":"ಠ","t":"Tha","m":"ठ","e":"Th","grp":"ವ್ಯಂಜನ"},{"g":"ಡ","t":"Da","m":"ड","e":"D","grp":"ವ್ಯಂಜನ"},{"g":"ಢ","t":"Dha","m":"ढ","e":"Dh","grp":"ವ್ಯಂಜನ"},{"g":"ಣ","t":"Na","m":"ण","e":"N (retroflex)","grp":"ವ್ಯಂಜನ"},{"g":"ತ","t":"ta","m":"त","e":"t","grp":"ವ್ಯಂಜನ"},{"g":"ಥ","t":"tha","m":"थ","e":"th","grp":"ವ್ಯಂಜನ"},{"g":"ದ","t":"da","m":"द","e":"d","grp":"ವ್ಯಂಜನ"},{"g":"ಧ","t":"dha","m":"ध","e":"dh","grp":"ವ್ಯಂಜನ"},{"g":"ನ","t":"na","m":"न","e":"n","grp":"ವ್ಯಂಜನ"},{"g":"ಪ","t":"pa","m":"प","e":"p","grp":"ವ್ಯಂಜನ"},{"g":"ಫ","t":"pha","m":"फ","e":"ph","grp":"ವ್ಯಂಜನ"},{"g":"ಬ","t":"ba","m":"ब","e":"b","grp":"ವ್ಯಂಜನ"},{"g":"ಭ","t":"bha","m":"भ","e":"bh","grp":"ವ್ಯಂಜನ"},{"g":"ಮ","t":"ma","m":"म","e":"m","grp":"ವ್ಯಂಜನ"},{"g":"ಯ","t":"ya","m":"य","e":"y","grp":"ವ್ಯಂಜನ"},{"g":"ರ","t":"ra","m":"र","e":"r","grp":"ವ್ಯಂಜನ"},{"g":"ಲ","t":"la","m":"ल","e":"l","grp":"ವ್ಯಂಜನ"},{"g":"ವ","t":"va","m":"व","e":"v","grp":"ವ್ಯಂಜನ"},{"g":"ಶ","t":"sha","m":"श","e":"sh","grp":"ವ್ಯಂಜನ"},{"g":"ಷ","t":"Sha","m":"ष","e":"Sh (retroflex)","grp":"ವ್ಯಂಜನ"},{"g":"ಸ","t":"sa","m":"स","e":"s","grp":"ವ್ಯಂಜನ"},{"g":"ಹ","t":"ha","m":"ह","e":"h","grp":"ವ್ಯಂಜನ"},{"g":"ಳ","t":"La","m":"ळ","e":"L (retroflex)","grp":"ವ್ಯಂಜನ"},{"g":"೦","t":"shoonya","m":"शून्य","e":"zero","grp":"ಸಂಖ್ಯೆ"},{"g":"೧","t":"ondu","m":"एक","e":"one","grp":"ಸಂಖ್ಯೆ"},{"g":"೨","t":"eradu","m":"दोन","e":"two","grp":"ಸಂಖ್ಯೆ"},{"g":"೩","t":"mooru","m":"तीन","e":"three","grp":"ಸಂಖ್ಯೆ"},{"g":"೪","t":"naalku","m":"चार","e":"four","grp":"ಸಂಖ್ಯೆ"},{"g":"೫","t":"aidu","m":"पाच","e":"five","grp":"ಸಂಖ್ಯೆ"},{"g":"೬","t":"aaru","m":"सहा","e":"six","grp":"ಸಂಖ್ಯೆ"},{"g":"೭","t":"eLu","m":"सात","e":"seven","grp":"ಸಂಖ್ಯೆ"},{"g":"೮","t":"eNTu","m":"आठ","e":"eight","grp":"ಸಂಖ್ಯೆ"},{"g":"೯","t":"ombattu","m":"नऊ","e":"nine","grp":"ಸಂಖ್ಯೆ"}],"nasals":["ಙ","ಞ","ಣ","ನ","ಮ"],"aspirates":["ಖ","ಘ","ಛ","ಝ","ಠ","ಢ","ಥ","ಧ","ಫ","ಭ"],"words":[{"c":"ನಮಸ್ಕಾರ","ka":"ನಮಸ್ಕಾರ","tr":"namaskaara","mr":"नमस्कार","en":"greeting"},{"c":"ನಮಸ್ಕಾರ","ka":"ಧನ್ಯವಾದ","tr":"dhanyavaada","mr":"धन्यवाद","en":"thank you"},{"c":"ನಮಸ್ಕಾರ","ka":"ಕ್ಷಮಿಸಿ","tr":"kshamisi","mr":"क्षमा करा","en":"sorry / excuse me"},{"c":"ನಮಸ್ಕಾರ","ka":"ಹೌದು","tr":"haudu","mr":"हो","en":"yes"},{"c":"ನಮಸ್ಕಾರ","ka":"ಇಲ್ಲ","tr":"illa","mr":"नाही","en":"no"},{"c":"ನಮಸ್ಕಾರ","ka":"ಸರಿ","tr":"saari","mr":"ठीक","en":"okay / correct"},{"c":"ನಮಸ್ಕಾರ","ka":"ದಯವಿಟ್ಟು","tr":"dayavittu","mr":"कृपया","en":"please"},{"c":"ನಮಸ್ಕಾರ","ka":"ಶುಭ ಬೆಳಿಗ್ಗೆ","tr":"shubha beligge","mr":"शुभ सकाळ","en":"good morning"},{"c":"ನಮಸ್ಕಾರ","ka":"ಶುಭ ರಾತ್ರಿ","tr":"shubha raatri","mr":"शुभ रात्री","en":"good night"},{"c":"ಜನ","ka":"ನಾನು","tr":"naanu","mr":"मी","en":"I"},{"c":"ಜನ","ka":"ನೀವು","tr":"neevu","mr":"तुम्ही","en":"you (polite)"},{"c":"ಜನ","ka":"ಅವನು","tr":"avanu","mr":"तो","en":"he"},{"c":"ಜನ","ka":"ಅವಳು","tr":"avaLu","mr":"ती","en":"she"},{"c":"ಜನ","ka":"ಅಮ್ಮ","tr":"amma","mr":"आई","en":"mother"},{"c":"ಜನ","ka":"ಅಪ್ಪ","tr":"appa","mr":"बाबा","en":"father"},{"c":"ಜನ","ka":"ಅಣ್ಣ","tr":"aNNA","mr":"मोठा भाऊ","en":"elder brother"},{"c":"ಜನ","ka":"ತಮ್ಮ","tr":"tamma","mr":"धाकडा भाऊ","en":"younger brother"},{"c":"ಜನ","ka":"ಅಕ್ಕ","tr":"akka","mr":"मोठी बहीण","en":"elder sister"},{"c":"ಜನ","ka":"ತಂಗಿ","tr":"tangi","mr":"धाकडी बहीण","en":"younger sister"},{"c":"ಜನ","ka":"ಸ್ನೇಹಿತ","tr":"snehita","mr":"मित्र","en":"friend"},{"c":"ಜನ","ka":"ಗುರುಗಳು","tr":"gurugalu","mr":"गुरुजी","en":"teacher"},{"c":"ಜನ","ka":"ಮನುಷ್ಯ","tr":"maNushya","mr":"माणसं","en":"people"},{"c":"ಆಹಾರ","ka":"ನೀರು","tr":"neeru","mr":"पाणी","en":"water"},{"c":"ಆಹಾರ","ka":"ಹಾಲು","tr":"haalu","mr":"दूध","en":"milk"},{"c":"ಆಹಾರ","ka":"ಚಹಾ","tr":"chaha","mr":"चहा","en":"tea"},{"c":"ಆಹಾರ","ka":"ಕಾಫಿ","tr":"kaapi","mr":"कॉफी","en":"coffee"},{"c":"ಆಹಾರ","ka":"ಅನ್ನ","tr":"anna","mr":"जेवण","en":"cooked rice / meal"},{"c":"ಆಹಾರ","ka":"ಅಕ್ಕಿ","tr":"akki","mr":"तांदूळ","en":"rice (uncooked)"},{"c":"ಆಹಾರ","ka":"ರೊಟ್ಟಿ","tr":"rotti","mr":"पोळी","en":"flatbread"},{"c":"ಆಹಾರ","ka":"ಊಟ","tr":"oota","mr":"जेवण","en":"meal"},{"c":"ಆಹಾರ","ka":"ತಿಂಡಿ","tr":"tindi","mr":"जलपान","en":"snack / breakfast"},{"c":"ಆಹಾರ","ka":"ಹಣ್ಣು","tr":"haNNu","mr":"फळ","en":"fruit"},{"c":"ಆಹಾರ","ka":"ತರಕಾರಿ","tr":"tarakaari","mr":"भाजी","en":"vegetables"},{"c":"ಆಹಾರ","ka":"ಉಪ್ಪು","tr":"uppu","mr":"मीठ","en":"salt"},{"c":"ಆಹಾರ","ka":"ಸಕ್ಕರೆ","tr":"sakkare","mr":"साखर","en":"sugar"},{"c":"ಆಹಾರ","ka":"ದಹಿ","tr":"dahi","mr":"दही","en":"curd"},{"c":"ದುಕಾನ","ka":"ಅಂಗಡಿ","tr":"angadi","mr":"दुकान","en":"shop"},{"c":"ದುಕಾನ","ka":"ಮಳಿಗೆ","tr":"maLige","mr":"बाजार","en":"market"},{"c":"ದುಕಾನ","ka":"ಬೆಲೆ","tr":"bele","mr":"भाव","en":"price"},{"c":"ದುಕಾನ","ka":"ದರ","tr":"dara","mr":"दर","en":"rate"},{"c":"ದುಕಾನ","ka":"ಹಣ","tr":"haNa","mr":"पैसे","en":"money"},{"c":"ದುಕಾನ","ka":"ಜಾಸ್ತಿ","tr":"jaasti","mr":"जास्त","en":"more / excess"},{"c":"ದುಕಾನ","ka":"ಕಡಿಮೆ","tr":"kadime","mr":"कमी","en":"less"},{"c":"ದುಕಾನ","ka":"ನೀಡಿ","tr":"neeDi","mr":"द्या","en":"give (polite)"},{"c":"ಮನೆ","ka":"ಮನೆ","tr":"mane","mr":"घर","en":"house"},{"c":"ಮನೆ","ka":"ಕೋಣೆ","tr":"koNe","mr":"खोली","en":"room"},{"c":"ಮನೆ","ka":"ಬಾಗಿಲು","tr":"baagilu","mr":"दार","en":"door"},{"c":"ಮನೆ","ka":"ಕಿಟಕಿ","tr":"kitaki","mr":"खिडकी","en":"window"},{"c":"ಮನೆ","ka":"ಹಾಸಿಗೆ","tr":"haasige","mr":"पलंग","en":"bed"},{"c":"ಮನೆ","ka":"ಕುರ್ಚಿ","tr":"kurchi","mr":"खुर्ची","en":"chair"},{"c":"ಮನೆ","ka":"ಮೇಜು","tr":"meju","mr":"मेज","en":"table"},{"c":"ಮನೆ","ka":"ದೀಪ","tr":"deepa","mr":"दिवा","en":"lamp"},{"c":"ಮನೆ","ka":"ಕೀಲು","tr":"keelu","mr":"किल्ली","en":"key"},{"c":"ಮನೆ","ka":"ಸ್ನಾನ","tr":"snaana","mr":"आंघोळ","en":"bath"},{"c":"ಮನೆ","ka":"ಸ್ವಚ್ಛ","tr":"swachchha","mr":"स्वच्छ","en":"clean"},{"c":"ವೇಳೆ","ka":"ಸಮಯ","tr":"samaaya","mr":"वेळ","en":"time"},{"c":"ವೇಳೆ","ka":"ಬೆಳಿಗ್ಗೆ","tr":"beligge","mr":"सकाळ","en":"morning"},{"c":"ವೇಳೆ","ka":"ಮಧ್ಯಾಹ್ನ","tr":"madhyaahna","mr":"दुपार","en":"afternoon"},{"c":"ವೇಳೆ","ka":"ಸಂಜೆ","tr":"sanje","mr":"संध्याकाळ","en":"evening"},{"c":"ವೇಳೆ","ka":"ರಾತ್ರಿ","tr":"raatri","mr":"रात्र","en":"night"},{"c":"ವೇಳೆ","ka":"ಇಂದು","tr":"indu","mr":"आज","en":"today"},{"c":"ವೇಳೆ","ka":"ನಾಳೆ","tr":"naaLe","mr":"उद्या","en":"tomorrow"},{"c":"ವೇಳೆ","ka":"ನಿನ್ನೆ","tr":"ninne","mr":"काल (आधीचा)","en":"yesterday"},{"c":"ದೇಹ","ka":"ಕೈ","tr":"kai","mr":"हात","en":"hand"},{"c":"ದೇಹ","ka":"ಕಾಲು","tr":"kaalu","mr":"पाय","en":"leg / foot"},{"c":"ದೇಹ","ka":"ತಲೆ","tr":"tale","mr":"डोके","en":"head"},{"c":"ದೇಹ","ka":"ಕಣ್ಣು","tr":"kaNNu","mr":"डोळे","en":"eye"},{"c":"ದೇಹ","ka":"ಕಿವಿ","tr":"kivi","mr":"कान","en":"ear"},{"c":"ದೇಹ","ka":"ಬಾಯಿ","tr":"baayi","mr":"तोंड","en":"mouth"},{"c":"ದೇಹ","ka":"ನೋವು","tr":"noovu","mr":"दुखणे","en":"pain"},{"c":"ದೇಹ","ka":"ಆರೋಗ್ಯ","tr":"aarogya","mr":"आरोग्य","en":"health"},{"c":"ದೇಹ","ka":"ಔಷಧ","tr":"aushadha","mr":"औषध","en":"medicine"},{"c":"ಪ್ರಯಾಣ","ka":"ದಾರಿ","tr":"daari","mr":"रस्ता","en":"road / way"},{"c":"ಪ್ರಯಾಣ","ka":"ಬಸ್ಸು","tr":"bassu","mr":"बस","en":"bus"},{"c":"ಪ್ರಯಾಣ","ka":"ರೈಲು","tr":"railu","mr":"गाडी (रेल्वे)","en":"train"},{"c":"ಪ್ರಯಾಣ","ka":"ನಿಲ್ದಾಣ","tr":"nildaana","mr":"स्थानक","en":"station"},{"c":"ಪ್ರಯಾಣ","ka":"ಪ್ರಯಾಣ","tr":"praayaNa","mr":"प्रवास","en":"journey"},{"c":"ಪ್ರಯಾಣ","ka":"ದೂರ","tr":"doora","mr":"दूर","en":"far"},{"c":"ಪ್ರಯಾಣ","ka":"ಹತ್ತಿರ","tr":"hattira","mr":"जवळ","en":"near"},{"c":"ಪ್ರಯಾಣ","ka":"ಇಲ್ಲಿ","tr":"illi","mr":"इकडे","en":"here"},{"c":"ಪ್ರಯಾಣ","ka":"ಅಲ್ಲಿ","tr":"alli","mr":"तिकडे","en":"there"},{"c":"ಪ್ರಯಾಣ","ka":"ಗಾಡಿ","tr":"gaaDi","mr":"गाडी","en":"vehicle"},{"c":"ಕ್ರಿಯೆ","ka":"ಮಾಡು","tr":"maadu","mr":"कर","en":"do"},{"c":"ಕ್ರಿಯೆ","ka":"ಕೊಡು","tr":"kodu","mr":"दे","en":"give"},{"c":"ಕ್ರಿಯೆ","ka":"ತೋರಿಸು","tr":"torisu","mr":"दाखव","en":"show"},{"c":"ಕ್ರಿಯೆ","ka":"ಕೇಳು","tr":"keLu","mr":"विचार / ऐक","en":"ask / listen"},{"c":"ಕ್ರಿಯೆ","ka":"ಹೇಳು","tr":"heLu","mr":"सांग","en":"say / tell"},{"c":"ಕ್ರಿಯೆ","ka":"ಓದು","tr":"oodu","mr":"वाच","en":"read / study"},{"c":"ಕ್ರಿಯೆ","ka":"ಬರೆ","tr":"bare","mr":"लिही","en":"write"},{"c":"ಕ್ರಿಯೆ","ka":"ತಿನ್ನು","tr":"tinnu","mr":"खा","en":"eat"},{"c":"ಕ್ರಿಯೆ","ka":"ಕುಡಿ","tr":"kudi","mr":"प्या","en":"drink"},{"c":"ಕ್ರಿಯೆ","ka":"ಮಲಗು","tr":"malagu","mr":"झोप","en":"sleep"},{"c":"ಕ್ರಿಯೆ","ka":"ಬಾ","tr":"baa","mr":"ये","en":"come"},{"c":"ಕ್ರಿಯೆ","ka":"ಹೋಗು","tr":"hoogu","mr":"जा","en":"go"},{"c":"ಕ್ರಿಯೆ","ka":"ನಡೆ","tr":"nade","mr":"चाल","en":"walk"},{"c":"ವಿಶೇಷಣ","ka":"ದೊಡ್ಡ","tr":"dodda","mr":"मोठा","en":"big"},{"c":"ವಿಶೇಷಣ","ka":"ಚಿಕ್ಕ","tr":"chikka","mr":"छोटा","en":"small"},{"c":"ವಿಶೇಷಣ","ka":"ಚೆನ್ನಾಗಿ","tr":"chennaagi","mr":"चांगले","en":"well / nicely"},{"c":"ವಿಶೇಷಣ","ka":"ಕೆಟ್ಟ","tr":"ketta","mr":"वाईट","en":"bad"},{"c":"ವಿಶೇಷಣ","ka":"ಹೊಸ","tr":"hosa","mr":"नवीन","en":"new"},{"c":"ವಿಶೇಷಣ","ka":"ಹಳೆ","tr":"hale","mr":"जुना","en":"old"},{"c":"ವಿಶೇಷಣ","ka":"ಬಿಸಿ","tr":"bisi","mr":"गरम","en":"hot"},{"c":"ವಿಶೇಷಣ","ka":"ತಂಪು","tr":"tampu","mr":"थंड","en":"cool"},{"c":"ವಿಶೇಷಣ","ka":"ಸುಲಭ","tr":"sulabha","mr":"सोपे","en":"easy"},{"c":"ವಿಶೇಷಣ","ka":"ಕಷ್ಟ","tr":"kashta","mr":"कठीण","en":"difficult"},{"c":"ವಿಶೇಷಣ","ka":"ತುಂಬಾ","tr":"tumba","mr":"खूप","en":"very / much"},{"c":"ವಿಶೇಷಣ","ka":"ಸ್ವಲ್ಪ","tr":"svalpa","mr":"थोडे","en":"a little"},{"c":"ಕೆಲಸ","ka":"ಕಚೇರಿ","tr":"kacheri","mr":"कार्यालय","en":"office"},{"c":"ಕೆಲಸ","ka":"ಕೆಲಸ","tr":"kelasa","mr":"काम","en":"work"},{"c":"ಕೆಲಸ","ka":"ಅರ್ಜಿ","tr":"arji","mr":"अर्ज","en":"application"},{"c":"ಕೆಲಸ","ka":"ದಾಖಲೆ","tr":"daakhale","mr":"दस्तऐवज","en":"documents"},{"c":"ಕೆಲಸ","ka":"ಪ್ರಮಾಣಪತ್ರ","tr":"pramaaNapatra","mr":"प्रमाणपत्र","en":"certificate"},{"c":"ಕೆಲಸ","ka":"ಪರೀಕ್ಷೆ","tr":"parikShe","mr":"परीक्षा","en":"exam"},{"c":"ಕೆಲಸ","ka":"ಪ್ರಶ್ನೆ","tr":"prashne","mr":"प्रश्न","en":"question"},{"c":"ಕೆಲಸ","ka":"ಉತ್ತರ","tr":"uttara","mr":"उत्तर","en":"answer"},{"c":"ಕೆಲಸ","ka":"ಪುಸ್ತಕ","tr":"pustaka","mr":"पुस्तक","en":"book"},{"c":"ಕೆಲಸ","ka":"ಶಾಲೆ","tr":"shaale","mr":"शाळा","en":"school"},{"c":"ಕೆಲಸ","ka":"ವಿಷಯ","tr":"viShaya","mr":"विषय","en":"subject"},{"c":"ಕೆಲಸ","ka":"ಸಭೆ","tr":"sabhe","mr":"सभा / बैठक","en":"meeting"},{"c":"ಕೆಲಸ","ka":"ಅಂಚೆ","tr":"anche","mr":"पोस्ट","en":"mail"},{"c":"ಕೆಲಸ","ka":"ದೂರವಾಣಿ","tr":"dooravaaNi","mr":"दूरध्वनि","en":"telephone"},{"c":"ಸ್ವಭಾವ","ka":"ಮಳೆ","tr":"male","mr":"पाऊस","en":"rain"},{"c":"ಸ್ವಭಾವ","ka":"ಸೂರ್ಯ","tr":"soorya","mr":"सूर्य","en":"sun"},{"c":"ಸ್ವಭಾವ","ka":"ಚಂದ್ರ","tr":"chandra","mr":"चंद्र","en":"moon"},{"c":"ಸ್ವಭಾವ","ka":"ಗಾಳಿ","tr":"gaaLi","mr":"वारा","en":"wind"},{"c":"ಸ್ವಭಾವ","ka":"ಹೂವು","tr":"hoovu","mr":"फूल","en":"flower"},{"c":"ಸ್ವಭಾವ","ka":"ಮರ","tr":"mara","mr":"झाड","en":"tree"},{"c":"ಸ್ವಭಾವ","ka":"ಬೆಟ್ಟ","tr":"beTTa","mr":"डोंगर","en":"hill"},{"c":"ಸ್ವಭಾವ","ka":"ಕೆರೆ","tr":"kere","mr":"तलाव","en":"lake / tank"},{"c":"ಸ್ವಭಾವ","ka":"ನದಿ","tr":"nadi","mr":"नदी","en":"river"}],"sentences":[["ನನ್ನ ಹೆಸರು ಅಕ್ಷಯ","nan-na hesaru Akshaya","माझं नाव अक्षय आहे","My name is Akshaya"],["ನಿಮ್ಮ ಹೆಸರು ಏನು?","nimma hesaru enu?","तुमचं नाव काय?","What is your name?"],["ನನಗೆ ಕನ್ನಡ ಸ್ವಲ್ಪ ಗೊತ್ತು","nanage kannada svalpa gottu","मला थोडी कन्नड येते","I know a little Kannada"],["ಕ್ಷಮಿಸಿ, ಅರ್ಥ ಆಗಲಿಲ್ಲ","kshamisi, artha aagalilla","क्षमा करा, समजलं नाही","Sorry, I didn't understand"],["ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ","mattomme heLi","पुन्हा सांगा","Please say it again"],["ನಿಧಾನವಾಗಿ ಹೇಳಿ","nidhaanavaagi heLi","सावकाश सांगा","Please speak slowly"],["ನನಗೆ ಅರ್ಥವಾಯಿತು","nanage arthavaayitu","मला समजलं","I understood"],["ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ","nanage arthavaagalilla","मला समजलं नाही","I didn't understand"],["ಇದರ ಬೆಲೆ ಎಷ್ಟು?","idara bele eshTu?","याचे भाव किती?","What is its price?"],["ಇದು ದುಬಾರಿಯಾಗಿದೆ","idu dobaariyaagide","हे महाग आहे","This is expensive"],["ನನಗೆ ನೀರು ಬೇಕು","nanage neeru beeku","मला पाणी हवं आहे","I want water"],["ಬಸ್ ನಿಲ್ದಾಣ ಎಲ್ಲಿದೆ?","bas nildaana ellige ide?","बसस्थानक कुठे आहे?","Where is the bus stand?"],["ನೀವು ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತೀರಿ?","neevu ellige hoogutteeri?","तुम्ही कुठे जाता?","Where are you going?"],["ನಾನು ಬರುತ್ತೇನೆ","naanu baruttene","मी येत आहे","I am coming"],["ಒಂದು ನಿಮಿಷ ತಡಿ","ondu nimisha taDi","एक मिनिट थांबा","Wait a minute"],["ಎಷ್ಟು ಗಂಟೆ ಆಯಿತು?","eshTu gante aayitu?","किती वाजले?","What time is it?"],["ಮಳೆ ಬರುತ್ತಿದೆ","male baruttide","पाऊस पडतोय","It is raining"],["ನಾನು ದಾರಿ ತಪ್ಪಿದ್ದೇನೆ","naanu daari tappiddene","मी रस्ता चुकलो","I have lost my way"],["ಸಹಾಯ ಮಾಡಿ","sahaaya maaDi","मदत करा","Please help me"],["ರುಚಿಯಾಗಿದೆ","ruchiyaagide","चविष्ट आहे","It is tasty"],["ಧನ್ಯವಾದಗಳು","dhanyavaadagalu","आभारी आहे","Many thanks"],["ಮತ್ತೆ ಸಿಗೋಣ","matte sigona","पुन्हा भेटू","See you again"],["ಆರೋಗ್ಯ ಹೇಗಿದೆ?","aarogya hegide?","आरोग्य कसं आहे?","How is your health?"],["ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆ","ellavu sariyaagide","सगळं ठीक आहे","Everything is fine"],["ಈಗ ಸಮಯ ಇದೆಯಾ?","eega samaya ideyaa?","आता वेळ आहे का?","Do you have time now?"],["ನನ್ನ ಜೊತೆ ಬನ್ನಿ","nanna jote banni","माझ्याबरोबर या","Come with me"],["ಕುಳಿತುಕೊಳ್ಳಿ","kuLitukolli","बसा / कृपया बसा","Please have a seat"],["ಇಲ್ಲಿ ಬರೆಯಿರಿ","illi bareyiri","इकडे लिहा","Write here"],["ಅಗತ್ಯವಿಲ್ಲ","agatyavilla","गरज नाही","It is not needed"],["ಪ್ರಾರಂಭಿಸಿ","praarambhisiri","सुरू करा","Please start"],["ಮುಗಿಸಿ","mugisiri","पूर्ण करा","Please finish it"],["ಸೇರಿಸಿ","serisiri","समाविष्ट करा","Please include it"],["ಸಾಧ್ಯವಾಗುತ್ತದೆ?","saahyavaaguttade?","शक्य होईल?","Is it possible?"],["ಸಾಧ್ಯವಿಲ್ಲ","saahyavilla","शक्य नाही","It is not possible"]]};
+const K="aksharaMitra.v1";
+let S; try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+S.srs=S.srs||{}; S.hist=S.hist||{}; S.streak=S.streak||{last:"",n:0}; S.today=S.today||{d:"",n:0};
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function dstr(d){return d.toISOString().slice(0,10)}
+function today(){return dstr(new Date())}
+function daynum(d){return Math.floor((d-new Date(2026,0,1))/864e5)}
+function bump(){const t=today();if(S.today.d!==t){S.today={d:t,n:0}}S.today.n++;
+ if(S.streak.last!==t){const y=new Date();y.setDate(y.getDate()-1);
+  S.streak.n=(S.streak.last===dstr(y))?S.streak.n+1:1;S.streak.last=t}
+ S.hist[t]=(S.hist[t]||0)+1;save()}
+// tabs
+const tabs=[...document.querySelectorAll("#tabs button")];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
+ if(b.dataset.t==="prog")renderProg(); if(b.dataset.t==="words")renderDue();});
+// ---------- LETTERS ----------
+const grps=["ಸ್ವರ","ವ್ಯಂಜನ","ಸಂಖ್ಯೆ"];let lsel="ವ್ಯಂಜನ",ldeck=[],li=0,lflip=false;
+const lg=document.getElementById("lgroups");
+grps.forEach(g=>{const b=document.createElement("button");b.className="chip"+(g===lsel?" on":"");b.textContent=g;
+ b.onclick=()=>{lsel=g;[...lg.children].forEach(x=>x.classList.toggle("on",x===b));buildL()};lg.appendChild(b)});
+function buildL(){const n=+document.getElementById("lrange").value||15;
+ let pool=DATA.letters.filter(l=>l.grp===lsel);
+ ldeck=pool.slice(0,Math.min(n,pool.length));
+ if(!document.getElementById("lorder").checked||document.getElementById("lorder").checked===false){
+  if(document.getElementById("lorder").checked)0;else shuffle(ldeck)}
+ const rep=+document.getElementById("lrep").value||1;let q=[];ldeck.forEach(c=>{for(let i=0;i<rep;i++)q.push(c)});ldeck=q;li=0;lflip=false;showL()}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+function showL(){const c=ldeck[li];if(!c)return;lflip=false;
+ const g=document.getElementById("lg");g.textContent=c.g;g.style.color="";
+ if(document.getElementById("lnas").checked&&DATA.nasals.includes(c.g))g.style.color="#7ab8ff";
+ if(document.getElementById("lasp").checked&&DATA.aspirates.includes(c.g))g.style.color="#ff9f7a";
+ ["lt","lm","le"].forEach(id=>document.getElementById(id).style.display="none");
+ document.getElementById("lcount").textContent=(li+1)+" / "+ldeck.length+(c.grp?" · "+c.grp:"");
+ document.getElementById("lbar").style.width=((li+1)/ldeck.length*100)+"%"}
+function flipL(){lflip=!lflip;const c=ldeck[li];["lt","lm","le"].forEach(id=>document.getElementById(id).style.display=lflip?"block":"none");
+ if(lflip){document.getElementById("lt").textContent=c.t;document.getElementById("lm").textContent="मराठी: "+c.m;document.getElementById("le").textContent=c.e}}
+document.getElementById("lcard").onclick=flipL;
+document.getElementById("lflip").onclick=flipL;
+document.getElementById("lnext").onclick=()=>{if(li<ldeck.length-1){li++;lflip=false;showL()}else buildL()};
+document.getElementById("lprev").onclick=()=>{if(li>0){li--;lflip=false;showL()}};
+document.getElementById("lfull").onclick=()=>{document.getElementById("lcard").requestFullscreen&&document.getElementById("lcard").requestFullscreen()};
+["lrange","lrep","lorder","lnas","lasp"].forEach(id=>document.getElementById(id).onchange=buildL);
+// ---------- WORDS ----------
+const BOX=[1,3,7,15,30];let wpool=[],wi=0,wflip=false,wfilter="ಎಲ್ಲಾ";
+const wc=document.getElementById("wcats");
+const cats=["ಎಲ್ಲಾ",...new Set(DATA.words.map(w=>w.c))];
+cats.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===wfilter?" on":"");b.textContent=c;
+ b.onclick=()=>{wfilter=c;[...wc.children].forEach(x=>x.classList.toggle("on",x===b));wi=0;wflip=false;fillPool()};wc.appendChild(b)});
+function dueOf(w,i){const r=S.srs[i];if(!r)return 0;return Math.max(0,r.due-daynum(new Date()))}
+function fillPool(){let idx=DATA.words.map((w,i)=>i).filter(i=>wfilter==="ಎಲ್ಲಾ"||DATA.words[i].c===wfilter);
+ wpool=idx.filter(i=>dueOf(DATA.words[i],i)<=0);if(!wpool.length)wpool=idx;
+ wpool.sort((a,b)=>dueOf(DATA.words[a],a)-dueOf(DATA.words[b],b));wi=0;wflip=false;showW();renderDue()}
+function renderDue(){const due=DATA.words.filter((w,i)=>dueOf(w,i)<=0).length;
+ document.getElementById("wdue").textContent=due+" cards due · "+(DATA.words.length)+" total · box schedule 1·3·7·15·30 days"}
+function showW(){const i=wpool[wi];if(i===undefined)return;const w=DATA.words[i];wflip=false;
+ document.getElementById("wka").textContent=w.ka;
+ document.getElementById("wtr").textContent=w.tr;
+ ["wmr","wen"].forEach(id=>document.getElementById(id).style.display="none");
+ document.getElementById("wbar").style.width=(((wi+1)/wpool.length)*100)+"%"}
+function flipW(){wflip=!wflip;const w=DATA.words[wpool[wi]];if(!w)return;
+ ["wmr","wen"].forEach(id=>document.getElementById(id).style.display=wflip?"block":"none");
+ if(wflip){document.getElementById("wmr").textContent="मराठी: "+w.mr;document.getElementById("wen").textContent=w.en}}
+document.getElementById("wcard").onclick=flipW;
+function rate(know){const i=wpool[wi];if(i===undefined)return;const r=S.srs[i]||{box:0,due:0};
+ r.box=know?Math.min(4,r.box+1):0;r.due=daynum(new Date())+BOX[r.box];S.srs[i]=r;bump();save();
+ if(wi<wpool.length-1){wi++;wflip=false;showW()}else{fillPool()}}
+document.getElementById("wknow").onclick=()=>rate(true);
+document.getElementById("wagain").onclick=()=>rate(false);
+document.getElementById("wskip").onclick=()=>{if(wi<wpool.length-1){wi++;wflip=false;showW()}};
+// ---------- QUIZ ----------
+let qs=[],qi=0,qsok=0,qlock=false;
+function newRound(){const pool=[...Array(DATA.words.length).keys()];shuffle(pool);qs=pool.slice(0,Math.min(10,pool.length)).map(i=>{
+ const w=DATA.words[i];const dir=Math.random()<.5;const opts=[w];
+ while(opts.length<4){const j=DATA.words[Math.floor(Math.random()*DATA.words.length)];
+  if(!opts.find(o=>o.ka===j.ka))opts.push(j)}
+ shuffle(opts);return{w,dir,opts}});qi=0;qsok=0;qlock=false;showQ()}
+function showQ(){const q=qs[qi];if(!q)return;qlock=false;
+ document.getElementById("qhead").textContent=(qi+1)+" / "+qs.length;
+ document.getElementById("qtext").textContent=q.dir?q.w.ka:(q.dir?q.w.mr:q.w.mr);
+ if(q.dir){document.getElementById("qtext").textContent=q.w.ka;document.getElementById("qsub").textContent=q.w.tr}
+ else{document.getElementById("qtext").textContent=q.w.mr;document.getElementById("qsub").textContent=q.w.en+" (Marathi)"}
+ document.getElementById("qscore").textContent=qsok+" / "+qi;
+ const box=document.getElementById("qopts");box.innerHTML="";
+ q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";
+  b.textContent=q.dir?(o.mr+" · "+o.en):o.ka+" ("+o.tr+")";
+  b.onclick=()=>{if(qlock)return;qlock=true;const ok=(o.ka===q.w.ka);b.classList.add(ok?"ok":"no");
+   if(ok)qsok++;else{[...box.children].forEach(x=>{if(x.textContent.startsWith(q.dir?q.w.mr+" · "+q.w.en:q.w.ka))x.classList.add("ok")})}
+   document.getElementById("qscore").textContent=qsok+" / "+(qi+1);bump();
+   setTimeout(()=>{qi++;if(qi<qs.length)showQ();else{document.getElementById("qhead").textContent="ಮುಗಿದಿತು · round over";document.getElementById("qtext").textContent=qsok+" / "+qs.length;document.getElementById("qsub").textContent="ಚೆನ್ನಾಗಿದೆ!"}},650)};box.appendChild(b)})}
+document.getElementById("qnew").onclick=newRound;
+// ---------- SENTENCES ----------
+function hashD(){const d=new Date();return (d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate())}
+const sod=DATA.sentences[hashD()%DATA.sentences.length];
+document.getElementById("sod").innerHTML="<div class='ka'>"+sod[0]+"</div><div class='rest'>"+sod[1]+"<br>मराठी: "+sod[2]+"<br>"+sod[3]+"</div>";
+const sl=document.getElementById("slist");
+DATA.sentences.forEach(s=>{const d=document.createElement("div");d.className="sen";
+ d.innerHTML="<div class='ka'>"+s[0]+"</div><div class='rest'>"+s[1]+"<br>मराठी: "+s[2]+"<br>"+s[3]+"</div>";
+ d.onclick=()=>d.classList.toggle("open");sl.appendChild(d)});
+// ---------- PROGRESS ----------
+function renderProg(){const t=today();if(S.today.d!==t)S.today={d:t,n:0};
+ document.getElementById("stStreak").textContent=S.streak.last===t?S.streak.n:0;
+ document.getElementById("stToday").textContent=S.today.n+"/20";
+ document.getElementById("stBar").style.width=Math.min(100,S.today.n/20*100)+"%";
+ document.getElementById("stLearned").textContent=Object.values(S.srs).filter(r=>r.box>=3).length;
+ document.getElementById("stDue").textContent=DATA.words.filter((w,i)=>dueOf(w,i)<=0).length;
+ const h=document.getElementById("stHeat");h.innerHTML="";const now=new Date();
+ for(let k=29;k>=0;k--){const d=new Date(now);d.setDate(d.getDate()-k);const n=S.hist[dstr(d)]||0;
+  const i=document.createElement("i");i.className=n===0?"":n<5?"l1":n<15?"l2":"l3";i.title=dstr(d)+": "+n;h.appendChild(i)}}
+document.getElementById("exp").onclick=()=>{const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="aksharamitra-progress.json";a.click()};
+document.getElementById("imp").onclick=()=>document.getElementById("impf").click();
+document.getElementById("impf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{S=JSON.parse(r.result);save();renderProg();fillPool();alert("progress imported")}catch(err){alert("bad file")}};r.readAsText(f)};
+document.getElementById("wipe").onclick=()=>{if(confirm("Reset all progress?")){S={srs:{},hist:{},streak:{last:"",n:0},today:{d:"",n:0}};save();renderProg();fillPool()}};
+// keyboard
+document.addEventListener("keydown",e=>{
+ const lettersOn=document.getElementById("p-letters").classList.contains("on");
+ const wordsOn=document.getElementById("p-words").classList.contains("on");
+ const quizOn=document.getElementById("p-quiz").classList.contains("on");
+ if(lettersOn){if(e.key==="ArrowRight")document.getElementById("lnext").click();
+  else if(e.key==="ArrowLeft")document.getElementById("lprev").click();
+  else if(e.key===" "||e.key==="f"||e.key==="F"){e.preventDefault();flipL()}}
+ else if(wordsOn){if(e.key===" "||e.key==="f"||e.key==="F"){e.preventDefault();flipW()}
+  else if(e.key==="k"||e.key==="K")document.getElementById("wknow").click();
+  else if(e.key==="a"||e.key==="A")document.getElementById("wagain").click()}
+ else if(quizOn){const n=+e.key;if(n>=1&&n<=4){const o=document.getElementById("qopts").children[n-1];if(o)o.click()}}});
+buildL();fillPool();newRound();renderProg();
+</script>
+</body>
+</html>
